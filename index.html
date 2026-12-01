@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d4aff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calculadora 2">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Calculadora Avançada 2</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#14181f;--mut:#667085;--ac:#6d4aff;--acT:#fff;--cd:#fff;--bd:#dde1e8;--kb:#eceef3;--er:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101217;--fg:#e9ecf2;--mut:#8d96a6;--ac:#8d73ff;--acT:#120a33;--cd:#1a1e26;--bd:#2c323d;--kb:#242a34;--er:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#101217;--fg:#e9ecf2;--mut:#8d96a6;--ac:#8d73ff;--acT:#120a33;--cd:#1a1e26;--bd:#2c323d;--kb:#242a34;--er:#ff7b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px}
+h1{font-size:19px;margin:4px 2px 10px}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+#tabs button{flex:none;border:1px solid var(--bd);background:var(--cd);color:var(--fg);border-radius:18px;padding:7px 14px;font:inherit;font-size:14px}
+#tabs button.on{background:var(--ac);color:var(--acT);border-color:var(--ac);font-weight:600}
+.box{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+label input,label select{margin-top:4px;color:var(--fg);font-size:16px}
+#disp{font-size:22px;font-family:ui-monospace,Menlo,Consolas,monospace}
+#out{font-size:30px;font-weight:600;text-align:right;min-height:42px;overflow-x:auto;white-space:nowrap;margin:6px 2px}
+#out.err{font-size:14px;font-weight:400;color:var(--er);white-space:normal}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sm{border:1px solid var(--bd);background:transparent;color:var(--mut);border-radius:10px;padding:5px 10px;font:inherit;font-size:13px}
+.sm.on{background:var(--ac);color:var(--acT);border-color:var(--ac)}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.kp button,.fn button{border:0;background:var(--kb);color:var(--fg);border-radius:12px;padding:14px 0;font:inherit;font-size:18px}
+.kp button.o{background:var(--ac);color:var(--acT);font-weight:600}
+.fn{display:flex;gap:7px;overflow-x:auto;margin-bottom:8px}
+.fn button{flex:none;padding:9px 13px;font-size:15px}
+#hist div{padding:7px 4px;border-bottom:1px solid var(--bd);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+#hist span:last-child{font-weight:600}
+.cd{padding:9px 4px;border-bottom:1px solid var(--bd)}
+.cd small{display:block;color:var(--mut);font-size:12.5px}
+.cd b{font-size:19px;overflow-wrap:anywhere}
+.hint{color:var(--mut);font-size:14px}
+#st{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 14px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+#st.on{opacity:.92}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>🧮 Calculadora Avançada</h1>
+<div id="tabs"></div>
+
+<section id="sci">
+  <div class="box">
+    <div class="bar"><span class="hint">Digite ou use as teclas</span>
+      <span><button class="sm on" id="dg">DEG</button> <button class="sm" id="kbd">⌨</button></span></div>
+    <input id="disp" autocomplete="off" inputmode="none" placeholder="sqrt(2+sqrt(3))">
+    <div id="out"></div>
+    <div class="fn" id="fn"></div>
+    <div class="kp" id="kp"></div>
+  </div>
+  <div class="box"><div class="hint" style="margin-bottom:4px">Histórico (toque para reusar)</div><div id="hist"></div></div>
+  <p class="hint">Aceita: + − × ÷ ^ ! %, √ (raiz), raízes dentro de raízes, root(n;x), sin/cos/tan (DEG ou RAD), log, ln, ncr, gcd, pi, e, ans…</p>
+</section>
+
+<section id="gen" hidden>
+  <div class="box">
+    <label>Ferramenta<select id="tool"></select></label>
+    <div id="fields"></div>
+  </div>
+  <div class="box" id="res"></div>
+  <p class="hint">Os campos aceitam expressões, como sqrt(2) ou 3/4. Toque em um resultado para copiar.</p>
+</section>
+</main>
+<div id="st"></div>
+
+<script>
+const pi = Math.PI, deg = x => x * 180 / pi, rad = x => x * pi / 180, sq = Math.sqrt;
+const C_LIGHT = 299792458;
+
+function F(x){
+  if (typeof x === 'string') return x;
+  if (x == null || Number.isNaN(x)) return '—';
+  if (!isFinite(x)) return x > 0 ? '∞' : '−∞';
+  if (x === 0) return '0';
+  const a = Math.abs(x);
+  if (a >= 1e13 || a < 1e-7) return x.toExponential(8).replace(/\.?0+e/, 'e').replace('e+', ' × 10^').replace('e-', ' × 10^−').replace('.', ',');
+  return (+x.toPrecision(12)).toLocaleString('pt-BR', {maximumFractionDigits: 10});
+}
+const u = (x, s) => F(x) + ' ' + s;
+const need = (c, m) => { if (!c) throw m; };
+
+// ---------- avaliador de expressões (sem eval) ----------
+const fact = n => { need(Number.isInteger(n) && n >= 0 && n <= 170, 'Fatorial só para inteiros de 0 a 170'); let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const ncr = (n, k) => { need(Number.isInteger(n) && Number.isInteger(k) && n >= 0 && k >= 0 && k <= n, 'nCr precisa de inteiros com 0 ≤ k ≤ n'); k = Math.min(k, n - k); let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+const root = (n, x) => { need(n !== 0, 'Índice da raiz não pode ser 0'); if (x < 0){ need(Number.isInteger(n) && n % 2 !== 0, 'Raiz par de número negativo não é real'); return -Math.pow(-x, 1 / n); } return Math.pow(x, 1 / n); };
+
+function evalExpr(src, dg, ans){
+  let s = String(src).toLowerCase().replace(/\s+/g, '').replace(/×|·/g, '*').replace(/÷/g, '/').replace(/−|–/g, '-').replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt').replace(/π/g, 'pi').replace(/²/g, '^2').replace(/³/g, '^3').replace(/φ/g, 'phi');
+  if (!/[a-z(]/.test(s)) s = s.replace(/,/g, '.');
+  need(s, 'Digite uma expressão');
+  const T = s.match(/\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-z]+\d*|[-+*\/^!%();,]/g) || [];
+  need(T.join('') === s, 'Expressão inválida');
+  const ang = x => dg ? rad(x) : x, ra = x => dg ? deg(x) : x, cl = v => Math.abs(v) < 1e-14 ? 0 : v;
+  const FN = {
+    sqrt: x => { need(x >= 0, 'Raiz quadrada de negativo não é real (use Álgebra > 2º grau para complexos)'); return sq(x); },
+    cbrt: Math.cbrt, root, sin: x => cl(Math.sin(ang(x))), cos: x => cl(Math.cos(ang(x))), tan: x => Math.tan(ang(x)),
+    asin: x => ra(Math.asin(x)), acos: x => ra(Math.acos(x)), atan: x => ra(Math.atan(x)),
+    sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, log: Math.log10, ln: Math.log, log2: Math.log2, exp: Math.exp,
+    logb: (b, x) => Math.log(x) / Math.log(b), abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round, sign: Math.sign,
+    fact, ncr, npr: (n, k) => ncr(n, k) * fact(k), gcd, lcm: (a, b) => Math.abs(a * b) / gcd(a, b), mod: (a, b) => a - b * Math.floor(a / b),
+    min: Math.min, max: Math.max, hypot: Math.hypot
+  };
+  const K = {pi, e: Math.E, phi: (1 + sq(5)) / 2, c: C_LIGHT, g: 9.80665};
+  let i = 0; const pk = () => T[i], nx = () => T[i++];
+  function E(){ let v = Tm(); while (pk() === '+' || pk() === '-') v = nx() === '+' ? v + Tm() : v - Tm(); return v; }
+  function Tm(){
+    let v = U();
+    for (;;){
+      const t = pk();
+      if (t === '*'){ nx(); v *= U(); }
+      else if (t === '/'){ nx(); v /= U(); }
+      else if (t !== undefined && (/^[\d.a-z]/.test(t) || t === '(')) v *= U();
+      else return v;
+    }
+  }
+  function U(){ if (pk() === '-'){ nx(); return -U(); } if (pk() === '+'){ nx(); return U(); } return Pw(); }
+  function Pw(){ const b = Po(); if (pk() === '^'){ nx(); return Math.pow(b, U()); } return b; }
+  function Po(){ let v = Pr(); while (pk() === '!' || pk() === '%') v = nx() === '!' ? fact(v) : v / 100; return v; }
+  function Pr(){
+    const t = nx(); need(t !== undefined, 'Expressão incompleta');
+    if (t === '('){ const v = E(); need(nx() === ')', 'Falta fechar parênteses'); return v; }
+    if (/^[\d.]/.test(t)) return parseFloat(t);
+    if (t === 'ans') return ans;
+    if (K[t] !== undefined) return K[t];
+    if (FN[t]){
+      need(nx() === '(', 'Use ' + t + '( )');
+      const a = [];
+      if (pk() !== ')'){ do { a.push(E()); } while ((pk() === ',' || pk() === ';') && nx()); }
+      need(nx() === ')', 'Falta fechar parênteses');
+      return FN[t](...a);
+    }
+    throw 'Não reconheço: ' + t;
+  }
+  const r = E(); need(i === T.length, 'Expressão inválida perto de “' + T.slice(i).join('') + '”');
+  need(!Number.isNaN(r), 'Resultado indefinido');
+  return r;
+}
+
+// ---------- ferramentas ----------
+const oneBlank = (v, ks) => { const e = ks.filter(k => v[k] == null); need(e.length === 1, 'Deixe exatamente 1 campo vazio (o que você quer descobrir)'); return e[0]; };
+function simpRad(r, n){
+  let out = 1, inn = 1, x = r;
+  for (let p = 2; p * p <= x && p < 1e6; p++){ let c = 0; while (x % p === 0){ x /= p; c++; } if (c){ out *= Math.pow(p, Math.floor(c / n)); inn *= Math.pow(p, c % n); } }
+  return [out, inn * x];
+}
+const radStr = (r, n) => { if (!Number.isInteger(r)) return (n === 2 ? '√' : n + '√') + '(' + F(r) + ')'; const [o, i] = simpRad(r, n); const sym = n === 2 ? '√' : n === 3 ? '∛' : n + '√'; return i === 1 ? String(o) : (o > 1 ? o : '') + sym + i; };
+const cv = (n, tab) => [n, [['x', 'Valor'], ['de', 'De', Object.keys(tab)], ['para', 'Para', Object.keys(tab)]], v => [[F(v.x) + ' ' + v.de + ' =', u(v.x * tab[v.de] / tab[v.para], v.para)]]];
+
+const TOOLS = {
+'Geometria': [
+['Pitágoras / hipotenusa', [['a', 'Cateto a'], ['b', 'Cateto b'], ['c', 'Hipotenusa c']], v => {
+  const k = oneBlank(v, ['a', 'b', 'c']); let {a, b, c} = v;
+  if (k === 'c') c = Math.hypot(a, b); else { const h = k === 'a' ? b : a; need(c > h, 'A hipotenusa deve ser maior que o cateto'); const r = sq(c * c - h * h); if (k === 'a') a = r; else b = r; }
+  return [[k === 'c' ? 'Hipotenusa c' : k === 'a' ? 'Cateto a' : 'Cateto b', k === 'c' ? c : k === 'a' ? a : b], ['Área', a * b / 2], ['Perímetro', a + b + c], ['Ângulo oposto ao cateto a', u(deg(Math.atan2(a, b)), '°')], ['Ângulo oposto ao cateto b', u(deg(Math.atan2(b, a)), '°')]];
+}, true],
+['Triângulo (3 lados)', [['a', 'Lado a'], ['b', 'Lado b'], ['c', 'Lado c']], v => {
+  const {a, b, c} = v; need(a + b > c && a + c > b && b + c > a, 'Esses lados não formam um triângulo');
+  const s = (a + b + c) / 2, A = sq(s * (s - a) * (s - b) * (s - c)), an = (x, y, z) => deg(Math.acos((y * y + z * z - x * x) / (2 * y * z)));
+  const m = Math.max(a, b, c), o = a * a + b * b + c * c - m * m;
+  const t1 = a === b && b === c ? 'equilátero' : (a === b || b === c || a === c) ? 'isósceles' : 'escaleno';
+  const t2 = Math.abs(m * m - o) < 1e-9 * m * m ? 'retângulo' : m * m < o ? 'acutângulo' : 'obtusângulo';
+  return [['Área (Herão)', A], ['Perímetro', 2 * s], ['Ângulo A', u(an(a, b, c), '°')], ['Ângulo B', u(an(b, a, c), '°')], ['Ângulo C', u(an(c, a, b), '°')], ['Raio inscrito', A / s], ['Raio circunscrito', a * b * c / (4 * A)], ['Tipo', t1 + ' e ' + t2]];
+}],
+['Triângulo (base e altura)', [['b', 'Base'], ['h', 'Altura']], v => [['Área', v.b * v.h / 2]]],
+['Retângulo', [['a', 'Lado a'], ['b', 'Lado b']], v => [['Área', v.a * v.b], ['Perímetro', 2 * (v.a + v.b)], ['Diagonal', Math.hypot(v.a, v.b)]]],
+['Quadrado', [['l', 'Lado']], v => [['Área', v.l ** 2], ['Perímetro', 4 * v.l], ['Diagonal', v.l * sq(2)]]],
+['Paralelogramo', [['b', 'Base'], ['h', 'Altura'], ['l', 'Lado inclinado']], v => [['Área', v.b * v.h], ['Perímetro', 2 * (v.b + v.l)]]],
+['Trapézio', [['B', 'Base maior'], ['b', 'Base menor'], ['h', 'Altura']], v => [['Área', (v.B + v.b) * v.h / 2], ['Base média', (v.B + v.b) / 2]]],
+['Losango', [['D', 'Diagonal maior'], ['d', 'Diagonal menor']], v => { const l = Math.hypot(v.D / 2, v.d / 2); return [['Área', v.D * v.d / 2], ['Lado', l], ['Perímetro', 4 * l]]; }],
+['Polígono regular', [['n', 'Número de lados'], ['l', 'Lado']], v => { need(Number.isInteger(v.n) && v.n >= 3, 'n deve ser inteiro ≥ 3'); const t = Math.tan(pi / v.n); return [['Área', v.n * v.l * v.l / (4 * t)], ['Perímetro', v.n * v.l], ['Apótema', v.l / (2 * t)], ['Raio circunscrito', v.l / (2 * Math.sin(pi / v.n))], ['Ângulo interno', u((v.n - 2) * 180 / v.n, '°')], ['Soma dos ângulos internos', u((v.n - 2) * 180, '°')], ['Nº de diagonais', v.n * (v.n - 3) / 2]]; }],
+['Círculo', [['r', 'Raio']], v => [['Área', pi * v.r ** 2], ['Circunferência', 2 * pi * v.r], ['Diâmetro', 2 * v.r]]],
+['Setor circular', [['r', 'Raio'], ['a', 'Ângulo (graus)']], v => [['Área do setor', v.a / 360 * pi * v.r ** 2], ['Comprimento do arco', rad(v.a) * v.r], ['Corda', 2 * v.r * Math.sin(rad(v.a) / 2)]]],
+['Elipse', [['a', 'Semieixo a'], ['b', 'Semieixo b']], v => [['Área', pi * v.a * v.b], ['Perímetro (Ramanujan)', pi * (3 * (v.a + v.b) - sq((3 * v.a + v.b) * (v.a + 3 * v.b)))]]],
+['Cubo', [['a', 'Aresta']], v => [['Volume', v.a ** 3], ['Área total', 6 * v.a ** 2], ['Diagonal', v.a * sq(3)]]],
+['Paralelepípedo', [['a', 'Comprimento'], ['b', 'Largura'], ['c', 'Altura']], v => [['Volume', v.a * v.b * v.c], ['Área total', 2 * (v.a * v.b + v.b * v.c + v.a * v.c)], ['Diagonal', Math.sqrt(v.a ** 2 + v.b ** 2 + v.c ** 2)]]],
+['Cilindro', [['r', 'Raio'], ['h', 'Altura']], v => [['Volume', pi * v.r ** 2 * v.h], ['Área lateral', 2 * pi * v.r * v.h], ['Área total', 2 * pi * v.r * (v.r + v.h)]]],
+['Cone', [['r', 'Raio'], ['h', 'Altura']], v => { const g = Math.hypot(v.r, v.h); return [['Geratriz', g], ['Volume', pi * v.r ** 2 * v.h / 3], ['Área lateral', pi * v.r * g], ['Área total', pi * v.r * (v.r + g)]]; }],
+['Esfera', [['r', 'Raio']], v => [['Volume', 4 / 3 * pi * v.r ** 3], ['Área da superfície', 4 * pi * v.r ** 2]]],
+['Pirâmide (base quadrada)', [['l', 'Lado da base'], ['h', 'Altura']], v => { const ap = Math.hypot(v.h, v.l / 2), al = 2 * v.l * ap; return [['Volume', v.l ** 2 * v.h / 3], ['Apótema lateral', ap], ['Área lateral', al], ['Área total', al + v.l ** 2]]; }],
+['Geometria analítica (2 pontos)', [['x1', 'x1'], ['y1', 'y1'], ['x2', 'x2'], ['y2', 'y2']], v => {
+  const dx = v.x2 - v.x1, dy = v.y2 - v.y1, r = [['Distância', Math.hypot(dx, dy)], ['Ponto médio', '(' + F((v.x1 + v.x2) / 2) + '; ' + F((v.y1 + v.y2) / 2) + ')']];
+  if (dx === 0) r.push(['Reta', 'x = ' + F(v.x1) + ' (vertical)']); else { const m = dy / dx; r.push(['Coeficiente angular', m], ['Reta', 'y = ' + F(m) + 'x + ' + F(v.y1 - m * v.x1)], ['Inclinação', u(deg(Math.atan(m)), '°')]); }
+  return r;
+}]
+],
+'Álgebra': [
+['Equação 2º grau (Bhaskara)', [['a', 'a (x²)'], ['b', 'b (x)'], ['c', 'c (termo livre)']], v => {
+  const {a, b, c} = v; need(a !== 0, 'Se a = 0 não é de 2º grau (use a ferramenta de 1º grau)');
+  const D = b * b - 4 * a * c, r = [['Δ (delta)', D]];
+  if (D > 0) r.push(['x₁', (-b + sq(D)) / (2 * a)], ['x₂', (-b - sq(D)) / (2 * a)]);
+  else if (D === 0) r.push(['x (raiz dupla)', -b / (2 * a)]);
+  else { const re = -b / (2 * a), im = sq(-D) / (2 * Math.abs(a)); r.push(['x₁ (complexa)', F(re) + ' + ' + F(im) + 'i'], ['x₂ (complexa)', F(re) + ' − ' + F(im) + 'i']); }
+  r.push(['Vértice', '(' + F(-b / (2 * a)) + '; ' + F(-D / (4 * a)) + ')'], ['Soma das raízes', -b / a], ['Produto das raízes', c / a], ['Parábola', a > 0 ? 'concavidade para cima (mínimo)' : 'concavidade para baixo (máximo)']);
+  return r;
+}],
+['Equação 1º grau (ax + b = c)', [['a', 'a'], ['b', 'b'], ['c', 'c']], v => { need(v.a !== 0, 'a não pode ser 0'); return [['x', (v.c - v.b) / v.a]]; }],
+['Sistema 2×2', [['a1', 'a1 (x)'], ['b1', 'b1 (y)'], ['c1', 'c1 (=)'], ['a2', 'a2 (x)'], ['b2', 'b2 (y)'], ['c2', 'c2 (=)']], v => {
+  const D = v.a1 * v.b2 - v.a2 * v.b1; need(D !== 0, 'Sistema sem solução única (determinante = 0)');
+  return [['x', (v.c1 * v.b2 - v.c2 * v.b1) / D], ['y', (v.a1 * v.c2 - v.a2 * v.c1) / D], ['Determinante', D]];
+}],
+['Regra de três', [['a', 'A'], ['b', 'está para B'], ['c', 'assim como C'], ['m', 'Proporção', ['direta', 'inversa']]], v => {
+  need(v.a !== 0 && (v.m === 'direta' || v.c !== 0), 'Valor zero impede o cálculo');
+  const x = v.m === 'direta' ? v.b * v.c / v.a : v.a * v.b / v.c; return [['Está para X =', x], ['Fator', x / v.b]];
+}],
+['Porcentagem', [['x', 'x'], ['y', 'y'], ['m', 'Cálculo', ['x% de y', 'x é quantos % de y', 'variação % de x para y', 'aumentar y em x%', 'diminuir y em x%']]], v => {
+  const m = v.m; if (m === 'x% de y') return [['Resultado', v.x / 100 * v.y]];
+  if (m === 'x é quantos % de y') { need(v.y !== 0, 'y não pode ser 0'); return [['Percentual', u(v.x / v.y * 100, '%')]]; }
+  if (m === 'variação % de x para y') { need(v.x !== 0, 'x não pode ser 0'); return [['Variação', u((v.y - v.x) / v.x * 100, '%')]]; }
+  return [['Resultado', v.y * (1 + (m === 'aumentar y em x%' ? 1 : -1) * v.x / 100)]];
+}],
+['Progressão aritmética (PA)', [['a1', 'Primeiro termo'], ['r', 'Razão'], ['n', 'Posição n']], v => [['Termo aₙ', v.a1 + (v.n - 1) * v.r], ['Soma dos n termos', v.n * (2 * v.a1 + (v.n - 1) * v.r) / 2]]],
+['Progressão geométrica (PG)', [['a1', 'Primeiro termo'], ['q', 'Razão'], ['n', 'Posição n']], v => { const r = [['Termo aₙ', v.a1 * Math.pow(v.q, v.n - 1)], ['Soma dos n termos', v.q === 1 ? v.a1 * v.n : v.a1 * (Math.pow(v.q, v.n) - 1) / (v.q - 1)]]; if (Math.abs(v.q) < 1) r.push(['Soma infinita', v.a1 / (1 - v.q)]); return r; }],
+['MMC e MDC', [['a', 'a'], ['b', 'b']], v => { need(Number.isInteger(v.a) && Number.isInteger(v.b), 'Use números inteiros'); const g = gcd(v.a, v.b); return [['MDC', g], ['MMC', Math.abs(v.a * v.b) / g]]; }],
+['Fatorial e combinatória', [['n', 'n'], ['k', 'k']], v => [['n!', fact(v.n)], ['Combinação C(n,k)', ncr(v.n, v.k)], ['Arranjo A(n,k)', ncr(v.n, v.k) * fact(v.k)]]],
+['Logaritmo', [['b', 'Base'], ['x', 'Logaritmando']], v => { need(v.b > 0 && v.b !== 1 && v.x > 0, 'Base > 0 e ≠ 1; logaritmando > 0'); return [['log_b(x)', Math.log(v.x) / Math.log(v.b)]]; }],
+['Juros', [['c', 'Capital'], ['i', 'Taxa (% por período)'], ['t', 'Períodos'], ['m', 'Regime', ['composto', 'simples']]], v => { const M = v.m === 'composto' ? v.c * Math.pow(1 + v.i / 100, v.t) : v.c * (1 + v.i / 100 * v.t); return [['Montante', M], ['Juros', M - v.c]]; }]
+],
+'Raízes': [
+['Raiz de índice n', [['x', 'Radicando'], ['n', 'Índice', null, '2']], v => [['ⁿ√x', root(v.n, v.x)], ['Potência equivalente', 'x^(1/n)']]],
+['Radical simplificado', [['r', 'Radicando (inteiro)'], ['n', 'Índice', null, '2']], v => { need(Number.isInteger(v.r) && v.r > 0 && Number.isInteger(v.n) && v.n >= 2, 'Use radicando inteiro positivo e índice inteiro ≥ 2'); return [['Forma simplificada', radStr(v.r, v.n)], ['Valor', Math.pow(v.r, 1 / v.n)]]; }],
+['Raiz dentro de raiz √(a ± √b)', [['a', 'a'], ['b', 'b'], ['s', 'Sinal', ['+', '−']]], v => {
+  const sg = v.s === '+' ? 1 : -1; need(v.b >= 0 && v.a + sg * sq(v.b) >= 0, 'Expressão inválida (raiz de negativo)');
+  const r = [['Valor', sq(v.a + sg * sq(v.b))]], D = v.a * v.a - v.b;
+  if (D >= 0 && Number.isInteger(Math.round(sq(D) * 1e6) / 1e6) && Math.abs(sq(D) - Math.round(sq(D))) < 1e-9) {
+    const d = Math.round(sq(D)), x = (v.a + d) / 2, y = (v.a - d) / 2;
+    const f = z => Number.isInteger(z) ? radStr(z, 2) : '√(' + F(z) + ')';
+    r.push(['Forma sem raiz aninhada', f(x) + (sg > 0 ? ' + ' : ' − ') + f(y)]);
+  } else r.push(['Desaninhamento', 'não é possível em forma simples']);
+  return r;
+}],
+['Raiz de raiz (índices n e m)', [['x', 'Radicando'], ['n', 'Índice externo'], ['m', 'Índice interno']], v => [['ⁿ√(ᵐ√x)', root(v.n, root(v.m, v.x))], ['Raiz única equivalente', 'índice ' + F(v.n * v.m)]]],
+['Racionalizar 1/√n', [['n', 'n (inteiro)']], v => { need(v.n > 0 && Number.isInteger(v.n), 'Use inteiro positivo'); return [['1/√n =', radStr(v.n, 2) === String(sq(v.n)) ? F(1 / sq(v.n)) : '√' + v.n + ' / ' + v.n], ['Valor', 1 / sq(v.n)]]; }]
+],
+'Física': [
+['Velocidade relativa (clássica)', [['a', 'Velocidade de A'], ['b', 'Velocidade de B'], ['m', 'Sentidos', ['mesmo sentido', 'sentidos opostos']]], v => [['Velocidade relativa', v.m === 'mesmo sentido' ? Math.abs(v.a - v.b) : Math.abs(v.a) + Math.abs(v.b)]]],
+['Adição relativística de velocidades', [['u', 'u (fração de c, ex.: 0,8)'], ['v', 'v (fração de c)']], v => { need(Math.abs(v.u) <= 1 && Math.abs(v.v) <= 1, 'Use frações de c entre −1 e 1'); return [['Soma relativística (em c)', (v.u + v.v) / (1 + v.u * v.v)], ['Soma clássica (em c)', v.u + v.v], ['Em m/s', (v.u + v.v) / (1 + v.u * v.v) * C_LIGHT]]; }],
+['Relatividade restrita (Lorentz)', [['b', 'Velocidade (fração de c, ex.: 0,6)'], ['t', 'Tempo próprio t₀ (opcional)'], ['L', 'Comprimento próprio L₀ (opcional)'], ['m', 'Massa de repouso m₀ em kg (opcional)']], v => {
+  need(Math.abs(v.b) < 1, 'A velocidade deve ser menor que c (fração menor que 1)'); const g = 1 / sq(1 - v.b * v.b), r = [['Fator γ', g]];
+  if (v.t != null) r.push(['Tempo dilatado t = γ·t₀', g * v.t]);
+  if (v.L != null) r.push(['Comprimento contraído L = L₀/γ', v.L / g]);
+  if (v.m != null) r.push(['Energia total γ·m₀·c²', u(g * v.m * C_LIGHT ** 2, 'J')], ['Energia cinética (γ−1)·m₀·c²', u((g - 1) * v.m * C_LIGHT ** 2, 'J')], ['Momento γ·m₀·v', u(g * v.m * v.b * C_LIGHT, 'kg·m/s')]);
+  return r;
+}, true],
+['Doppler relativístico', [['f', 'Frequência emitida'], ['b', 'Velocidade (fração de c)'], ['m', 'Movimento', ['aproximação', 'afastamento']]], v => { need(Math.abs(v.b) < 1, 'Use fração de c menor que 1'); const k = sq((1 + v.b) / (1 - v.b)); return [['Frequência observada', v.m === 'aproximação' ? v.f * k : v.f / k]]; }],
+['E = m·c²', [['m', 'Massa (kg)']], v => [['Energia', u(v.m * C_LIGHT ** 2, 'J')], ['Em kWh', u(v.m * C_LIGHT ** 2 / 3.6e6, 'kWh')], ['Em megatons de TNT', u(v.m * C_LIGHT ** 2 / 4.184e15, 'Mt')]]],
+['Velocidade constante (d = v·t)', [['d', 'Distância'], ['v', 'Velocidade'], ['t', 'Tempo']], v => { const k = oneBlank(v, ['d', 'v', 't']); const r = k === 'd' ? v.v * v.t : k === 'v' ? v.d / v.t : v.d / v.v; return [[{d: 'Distância', v: 'Velocidade', t: 'Tempo'}[k], r]]; }, true],
+['MRUV (aceleração constante)', [['v0', 'Velocidade inicial'], ['a', 'Aceleração'], ['t', 'Tempo']], v => [['Velocidade final', v.v0 + v.a * v.t], ['Deslocamento', v.v0 * v.t + v.a * v.t * v.t / 2], ['Velocidade média', v.v0 + v.a * v.t / 2]]],
+['Torricelli (v² = v₀² + 2aΔs)', [['v0', 'Velocidade inicial'], ['a', 'Aceleração'], ['s', 'Deslocamento']], v => { const q = v.v0 ** 2 + 2 * v.a * v.s; need(q >= 0, 'Sem solução real'); return [['Velocidade final', sq(q)]]; }],
+['Queda livre', [['h', 'Altura (m)'], ['g', 'g (m/s²)', null, '9,81']], v => { const t = sq(2 * v.h / v.g); return [['Tempo de queda', u(t, 's')], ['Velocidade ao chegar', u(v.g * t, 'm/s')]]; }],
+['Lançamento oblíquo', [['v0', 'Velocidade inicial (m/s)'], ['a', 'Ângulo (graus)'], ['g', 'g (m/s²)', null, '9,81']], v => { const vx = v.v0 * Math.cos(rad(v.a)), vy = v.v0 * Math.sin(rad(v.a)); return [['Tempo de voo', u(2 * vy / v.g, 's')], ['Altura máxima', u(vy * vy / (2 * v.g), 'm')], ['Alcance', u(2 * vx * vy / v.g, 'm')], ['vx / vy inicial', F(vx) + ' / ' + F(vy) + ' m/s']]; }],
+['Força (F = m·a)', [['F', 'Força (N)'], ['m', 'Massa (kg)'], ['a', 'Aceleração (m/s²)']], v => { const k = oneBlank(v, ['F', 'm', 'a']); return [[k, k === 'F' ? v.m * v.a : k === 'm' ? v.F / v.a : v.F / v.m]]; }, true],
+['Energia cinética (½mv²)', [['E', 'Energia (J)'], ['m', 'Massa (kg)'], ['v', 'Velocidade (m/s)']], v => { const k = oneBlank(v, ['E', 'm', 'v']); return [[k, k === 'E' ? v.m * v.v ** 2 / 2 : k === 'm' ? 2 * v.E / v.v ** 2 : sq(2 * v.E / v.m)]]; }, true],
+['Energia potencial (m·g·h)', [['E', 'Energia (J)'], ['m', 'Massa (kg)'], ['h', 'Altura (m)'], ['g', 'g (m/s²)', null, '9,81']], v => { const k = oneBlank(v, ['E', 'm', 'h']); return [[k, k === 'E' ? v.m * v.g * v.h : k === 'm' ? v.E / (v.g * v.h) : v.E / (v.m * v.g)]]; }, true],
+['Lei de Ohm e potência elétrica', [['V', 'Tensão (V)'], ['I', 'Corrente (A)'], ['R', 'Resistência (Ω)'], ['P', 'Potência (W)']], v => {
+  let {V, I, R, P} = v; need([V, I, R, P].filter(x => x != null).length >= 2, 'Informe pelo menos 2 valores');
+  if (V != null && I != null){ R = V / I; P = V * I; } else if (V != null && R != null){ I = V / R; P = V * V / R; } else if (V != null && P != null){ I = P / V; R = V * V / P; }
+  else if (I != null && R != null){ V = I * R; P = I * I * R; } else if (I != null && P != null){ V = P / I; R = P / (I * I); } else { V = sq(P * R); I = sq(P / R); }
+  return [['Tensão', u(V, 'V')], ['Corrente', u(I, 'A')], ['Resistência', u(R, 'Ω')], ['Potência', u(P, 'W')]];
+}, true]
+],
+'Conversor': [
+cv('Comprimento', {m: 1, km: 1000, cm: .01, mm: .001, mi: 1609.344, ft: .3048, in: .0254, yd: .9144, 'milha náutica': 1852}),
+cv('Massa', {kg: 1, g: .001, mg: 1e-6, t: 1000, lb: .45359237, oz: .0283495231}),
+cv('Tempo', {s: 1, min: 60, h: 3600, dia: 86400, semana: 604800, ano: 31557600}),
+cv('Velocidade', {'m/s': 1, 'km/h': 1 / 3.6, mph: .44704, nó: .514444, c: C_LIGHT}),
+cv('Área', {'m²': 1, 'km²': 1e6, ha: 1e4, 'cm²': 1e-4, 'ft²': .09290304, acre: 4046.8564224}),
+cv('Volume', {L: 1, mL: .001, 'm³': 1000, 'gal (EUA)': 3.785411784, 'cm³': .001}),
+cv('Energia', {J: 1, kJ: 1000, cal: 4.184, kcal: 4184, kWh: 3.6e6, eV: 1.602176634e-19}),
+cv('Pressão', {Pa: 1, kPa: 1000, bar: 1e5, atm: 101325, psi: 6894.757, mmHg: 133.322}),
+cv('Dados', {bit: .125, byte: 1, KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12}),
+cv('Ângulo', {graus: 1, rad: 180 / pi, grado: .9, voltas: 360}),
+['Temperatura', [['x', 'Valor'], ['de', 'De', ['°C', '°F', 'K']], ['para', 'Para', ['°C', '°F', 'K']]], v => { const c = v.de === '°C' ? v.x : v.de === '°F' ? (v.x - 32) * 5 / 9 : v.x - 273.15; return [[F(v.x) + ' ' + v.de + ' =', u(v.para === '°C' ? c : v.para === '°F' ? c * 9 / 5 + 32 : c + 273.15, v.para)]]; }]
+]
+};
+
+// ---------- interface ----------
+const $ = s => document.querySelector(s), st = $('#st');
+function toast(t){ st.textContent = t; st.classList.add('on'); setTimeout(() => st.classList.remove('on'), 1100); }
+const CATS = ['Científica', ...Object.keys(TOOLS)];
+let cat = 'Científica', dg = true, ans = 0, hist = [];
+
+CATS.forEach(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => show(c); b.dataset.c = c; $('#tabs').appendChild(b); });
+function show(c){
+  cat = c; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  $('#sci').hidden = c !== 'Científica'; $('#gen').hidden = c === 'Científica';
+  if (c !== 'Científica'){
+    const sel = $('#tool'); sel.textContent = '';
+    TOOLS[c].forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t[0]; sel.appendChild(o); });
+    buildTool();
+  }
+}
+$('#tool').onchange = buildTool;
+function curTool(){ return TOOLS[cat][+$('#tool').value || 0]; }
+function buildTool(){
+  const t = curTool(), f = $('#fields'); f.textContent = '';
+  t[1].forEach(([k, l, o, d]) => {
+    const w = document.createElement('label'); w.textContent = l; let el;
+    if (o){ el = document.createElement('select'); o.forEach(x => { const op = document.createElement('option'); op.value = op.textContent = x; el.appendChild(op); }); if (k === 'para') el.selectedIndex = 1; }
+    else { el = document.createElement('input'); el.type = 'text'; el.autocomplete = 'off'; el.placeholder = t[3] ? 'vazio = descobrir' : 'número ou expressão'; if (d != null) el.value = d; }
+    el.dataset.k = k; el.addEventListener('input', calcTool); w.appendChild(el); f.appendChild(w);
+  });
+  calcTool();
+}
+function calcTool(){
+  const t = curTool(), v = {}, out = $('#res'); out.textContent = ''; let missing = false;
+  try {
+    for (const [k, , o] of t[1]){
+      const el = $('#fields [data-k="' + k + '"]');
+      if (o){ v[k] = el.value; continue; }
+      const s = el.value.trim();
+      if (!s){ v[k] = null; if (!t[3]) missing = true; continue; }
+      v[k] = evalExpr(s, false, ans);
+    }
+    if (missing){ out.innerHTML = '<span class="hint">Preencha os campos para ver o resultado.</span>'; return; }
+    t[2](v).forEach(([l, val]) => {
+      const d = document.createElement('div'); d.className = 'cd';
+      const a = document.createElement('small'); a.textContent = l;
+      const b = document.createElement('b'); b.textContent = F(val);
+      d.append(a, b); d.onclick = () => { try { navigator.clipboard.writeText(b.textContent).then(() => toast('Copiado'), () => {}); } catch (e) {} };
+      out.appendChild(d);
+    });
+  } catch (e){
+    const p = document.createElement('span'); p.className = 'hint'; p.style.color = 'var(--er)';
+    p.textContent = typeof e === 'string' ? e : 'Não foi possível calcular com esses valores.'; out.appendChild(p);
+  }
+}
+
+// calculadora científica
+const disp = $('#disp'), out = $('#out');
+const KEYS = [['C', 'c', 'o'], ['⌫', 'b', 'o'], ['(', '('], [')', ')'], ['÷', '÷', 'o'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['×', '×', 'o'], ['√', '√('],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['−', '−', 'o'], ['^', '^'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['+', '+', 'o'], ['!', '!'],
+  ['0', '0'], ['.', '.'], ['π', 'π'], ['Ans', 'ans'], ['=', '=', 'o']];
+const FKEYS = ['sin(', 'cos(', 'tan(', 'asin(', 'acos(', 'atan(', 'ln(', 'log(', '∛(', 'root(', 'x²', '%', 'abs(', 'e', ';', 'ncr(', 'gcd(', 'hypot('];
+function ins(t){
+  const s = disp.selectionStart ?? disp.value.length, e = disp.selectionEnd ?? s;
+  disp.value = disp.value.slice(0, s) + t + disp.value.slice(e);
+  const p = s + t.length; disp.setSelectionRange(p, p); live();
+}
+function key(k){
+  if (k === 'c'){ disp.value = ''; live(); }
+  else if (k === 'b'){ const s = disp.selectionStart ?? disp.value.length; if (s > 0){ disp.value = disp.value.slice(0, s - 1) + disp.value.slice(disp.selectionEnd ?? s); disp.setSelectionRange(s - 1, s - 1); } live(); }
+  else if (k === '=') commit();
+  else ins(k === 'x²' ? '^2' : k);
+}
+KEYS.forEach(([l, k, c]) => { const b = document.createElement('button'); b.textContent = l; if (c) b.className = c; b.onclick = () => key(k); $('#kp').appendChild(b); });
+FKEYS.forEach(l => { const b = document.createElement('button'); b.textContent = l; b.onclick = () => key(l); $('#fn').appendChild(b); });
+function live(){
+  out.className = '';
+  if (!disp.value.trim()){ out.textContent = ''; return; }
+  try { out.textContent = F(evalExpr(disp.value, dg, ans)); }
+  catch (e){ out.className = 'err'; out.textContent = typeof e === 'string' ? e : 'Expressão inválida'; }
+}
+function commit(){
+  if (!disp.value.trim()) return;
+  try {
+    const r = evalExpr(disp.value, dg, ans); ans = r;
+    hist.unshift({e: disp.value, r: F(r)}); hist = hist.slice(0, 12); drawHist();
+    disp.value = ''; out.className = ''; out.textContent = F(r);
+  } catch (e){ live(); }
+}
+function drawHist(){
+  const h = $('#hist'); h.textContent = '';
+  hist.forEach(x => { const d = document.createElement('div'); const a = document.createElement('span'), b = document.createElement('span'); a.textContent = x.e; b.textContent = '= ' + x.r; d.append(a, b); d.onclick = () => { disp.value = x.e; live(); }; h.appendChild(d); });
+  if (!hist.length) h.innerHTML = '<span class="hint">Nada ainda.</span>';
+}
+disp.addEventListener('input', live);
+disp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); commit(); } });
+$('#dg').onclick = e => { dg = !dg; e.target.textContent = dg ? 'DEG' : 'RAD'; e.target.classList.toggle('on', dg); live(); };
+$('#kbd').onclick = e => { const n = disp.inputMode === 'none'; disp.inputMode = n ? 'text' : 'none'; e.target.classList.toggle('on', n); disp.blur(); disp.focus(); };
+drawHist(); show('Científica');
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
